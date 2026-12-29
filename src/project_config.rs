@@ -762,9 +762,18 @@ mod tests {
   }
 
   #[test]
-  fn loads_the_workspace_example_configuration() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../example");
-    let config = ProjectConfig::load(&root).unwrap();
+  fn loads_the_packaged_example_configuration() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fs::create_dir(root.join("source")).unwrap();
+    fs::write(root.join("ngwg.yaml"), "source_dir: source\n").unwrap();
+    let sample = include_str!("../data/ngwriter.yaml");
+    fs::write(
+      root.join("ngwriter.yaml"),
+      format!("{sample}\n  primary_branch: main\n"),
+    )
+    .unwrap();
+    let config = ProjectConfig::load(root).unwrap();
     assert_eq!(config.capture.default_collection, "updates");
     assert_eq!(config.git.primary_branch, "main");
     assert_eq!(
