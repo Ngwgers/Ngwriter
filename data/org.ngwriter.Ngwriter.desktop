@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ngwriter
+Comment=Write and manage Ngwg site content
+Exec=ngwriter %U
+Icon=accessories-text-editor
+Terminal=false
+Categories=Utility;TextEditor;
+StartupNotify=true
+StartupWMClass=org.ngwriter.Ngwriter
