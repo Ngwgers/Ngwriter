@@ -657,7 +657,9 @@ fn build_window(app: &Application, options: LaunchOptions) -> adw::ApplicationWi
     .unwrap_or_default();
   capture_header.set_title_widget(Some(&adw::WindowTitle::new("速记", capture_collection)));
   let capture_metadata = adw::PreferencesGroup::new();
-  capture_metadata.set_title("信息");
+  capture_metadata
+    .upcast_ref::<gtk::Widget>()
+    .update_property(&[gtk::accessible::Property::Label("信息")]);
   let capture_entries = Rc::new(RefCell::new(std::collections::BTreeMap::<
     String,
     CaptureField,
@@ -780,7 +782,9 @@ fn build_window(app: &Application, options: LaunchOptions) -> adw::ApplicationWi
   capture_info_buttons.set_homogeneous(true);
   capture_info_buttons.append(&capture_yaml_button);
   capture_info_buttons.append(&capture_reset_button);
-  capture_metadata.set_header_suffix(Some(&capture_info_buttons));
+  // A header suffix competes with the heading for the narrow sidebar.
+  // Give the linked actions the row and keep the group name accessible.
+  capture_info_buttons.set_visible(capture_can_push);
 
   let capture_materials = adw::PreferencesGroup::new();
   capture_materials.set_title("材料");
@@ -798,6 +802,7 @@ fn build_window(app: &Application, options: LaunchOptions) -> adw::ApplicationWi
   capture_sidebar.set_margin_end(16);
   capture_sidebar.set_margin_top(6);
   capture_sidebar.set_margin_bottom(12);
+  capture_sidebar.append(&capture_info_buttons);
   capture_sidebar.append(&capture_metadata);
   capture_sidebar.append(&capture_materials);
   capture_sidebar.append(&capture_actions);
