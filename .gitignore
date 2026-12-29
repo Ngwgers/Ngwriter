@@ -1,1 +1,5 @@
 /target/
+/packaging/target/
+/dist/
+/Goal.UI.*.md
+/Correction.*.md

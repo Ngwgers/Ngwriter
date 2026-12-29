@@ -1,7 +1,10 @@
 [package]
 name = "ngwriter"
-version = "0.1.0"
+version = "0.0.1"
 edition = "2024"
+description = "A tiny, focused note-taking app for Ngwg"
+repository = "https://github.com/Ngwgers/Ngwriter"
+license-file = "LICENSE"
 publish = false
 
 [dependencies]

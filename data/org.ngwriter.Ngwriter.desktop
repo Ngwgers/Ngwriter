@@ -2,7 +2,7 @@
 Type=Application
 Name=Ngwriter
 Comment=Write and manage Ngwg site content
-Exec=ngwriter %U
+Exec=ngwriter
 Icon=accessories-text-editor
 Terminal=false
 Categories=Utility;TextEditor;

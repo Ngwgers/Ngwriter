@@ -1,3 +1,8 @@
+// Ngwriter, a tiny, focused note-taking app for Ngwg.
+// Copyright (C) 2026 0xarch
+// Licensed under the Anthropic Open Source License, version 1.0 (AOSL-1.0).
+// See the accompanying LICENSE for the complete terms.
+
 mod article_info;
 mod capture;
 mod conversion;
@@ -230,6 +235,11 @@ struct LaunchOptions {
 }
 
 fn main() -> glib::ExitCode {
+  if matches!(std::env::args_os().nth(1).as_deref(), Some(arg) if arg == "--version" || arg == "-V")
+  {
+    println!("Ngwriter {}", env!("CARGO_PKG_VERSION"));
+    return glib::ExitCode::SUCCESS;
+  }
   if let Err(error) = adw::init() {
     eprintln!("无法初始化 Libadwaita：{error}");
     return glib::ExitCode::FAILURE;
