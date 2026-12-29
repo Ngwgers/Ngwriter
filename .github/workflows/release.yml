@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the Cargo version from main
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [arch, debian, ubuntu, fedora, opensuse]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check version
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ $GITHUB_REF_TYPE != tag || $GITHUB_REF_NAME == "v$version" ]]
+      - name: Build and check package
+        env:
+          NGWRITER_CONTAINER: docker
+          NGWRITER_TEST: ${{ matrix.target == 'arch' && '1' || '0' }}
+        run: cargo build-${{ matrix.target }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: package-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: github.event_name == 'push' || (inputs.publish && github.ref == 'refs/heads/main')
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: dist
+      - name: Verify packages and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml)
+          tag="v$version"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            [[ $(git rev-parse "refs/tags/$tag^{commit}") == "$GITHUB_SHA" ]]
+          fi
+          cd dist
+          packages=(
+            "ngwriter-$version-1-x86_64.pkg.tar.zst"
+            "ngwriter_$version-1+deb13_amd64.deb"
+            "ngwriter_$version-1ubuntu26.04_amd64.deb"
+            "ngwriter-$version-1.fc45.x86_64.rpm"
+            "ngwriter-$version-1.tumbleweed.x86_64.rpm"
+          )
+          for package in "${packages[@]}"; do
+            test -s "$package"
+          done
+          sha256sum "${packages[@]}" > SHA256SUMS
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Ngwriter $version" \
+            --notes "Capture quick notes, edit Markdown with a live preview, and publish Ngwg content with Git.
+
+          Choose the x86-64 package for your distribution. See the [installation and project setup guide](https://github.com/$GITHUB_REPOSITORY/blob/$tag/README.md) and [AOSL-1.0 license](https://github.com/$GITHUB_REPOSITORY/blob/$tag/LICENSE)." \
+            "${packages[@]}" SHA256SUMS
