@@ -1,9 +1,16 @@
 use std::os::unix::process::CommandExt;
-use std::path::Path;
 use std::process::Command;
 
 fn main() {
-  let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+  // A shared Cargo target directory can reuse this binary across checkouts.
+  let cwd = std::env::current_dir().expect("Cannot read the working directory");
+  let Some(root) = cwd
+    .ancestors()
+    .find(|p| p.join("packaging/build.sh").is_file())
+  else {
+    eprintln!("Run the packaging command in the Ngwriter repository.");
+    std::process::exit(1);
+  };
   let error = Command::new("bash")
     .current_dir(root)
     .arg("packaging/build.sh")
