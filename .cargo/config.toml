@@ -1,0 +1,8 @@
+[alias]
+build-arch = "run --quiet --locked --manifest-path packaging/Cargo.toml -- arch"
+build-deb = "run --quiet --locked --manifest-path packaging/Cargo.toml -- deb"
+build-debian = "run --quiet --locked --manifest-path packaging/Cargo.toml -- debian"
+build-ubuntu = "run --quiet --locked --manifest-path packaging/Cargo.toml -- ubuntu"
+build-fedora = "run --quiet --locked --manifest-path packaging/Cargo.toml -- fedora"
+build-opensuse = "run --quiet --locked --manifest-path packaging/Cargo.toml -- opensuse"
+build-rpm = "run --quiet --locked --manifest-path packaging/Cargo.toml -- rpm"

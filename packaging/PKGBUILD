@@ -1,0 +1,16 @@
+# The Cargo packaging command supplies the compiled and staged payload.
+pkgname=ngwriter
+pkgver=${NGWRITER_VERSION:?Run cargo build-arch}
+pkgrel=1
+pkgdesc='A tiny, focused note-taking app for Ngwg'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Ngwgers/Ngwriter'
+license=('LicenseRef-AOSL-1.0')
+depends=('cairo' 'coreutils' 'gcc-libs' 'gdk-pixbuf2' 'git' 'glib2' 'glibc'
+         'gtk4' 'gtk4-layer-shell' 'libadwaita' 'md4c' 'sqlite' 'webkitgtk-6.0')
+optdepends=('xdg-desktop-portal: desktop global shortcuts')
+options=('!debug' '!strip')
+
+package() {
+  cp -R "$startdir/payload/usr" "$pkgdir/"
+}
